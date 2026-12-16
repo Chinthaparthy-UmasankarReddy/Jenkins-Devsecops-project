@@ -68,24 +68,28 @@ pipeline {
         sh 'sed -i "s|image:.*|image: $IMAGE_REPO:$BUILD_NUMBER|g" deploy-svc.yaml'
       }
     }
-    
+
     stage('Deploy to Kubernetes') {
         steps {
             sh '''#!/bin/bash -l
-        aws eks update-kubeconfig \
-        --region ap-south-1 \
-        --name Uma-devsecops-eks \
-        --kubeconfig /home/jenkins/.kube/config
+    set -euo pipefail
+    export KUBECONFIG=/home/jenkins/.kube/config
 
-        kubectl create ns Uma-devsecops
-        kubectl apply -f deploy-svc.yaml
+    aws sts get-caller-identity
+    aws eks update-kubeconfig \
+    --region ap-south-1 \
+    --name Uma-devsecops-eks \
+    --kubeconfig "$KUBECONFIG"
 
-        kubectl rollout status -n Uma-devsecops deployment/Uma-devsecops-demo --timeout=60s || {
-        kubectl rollout undo -n Uma-devsecops deployment/Uma-devsecops-demo || true
-        exit 1
+    kubectl create namespace uma-devsecops --dry-run=client -o yaml | kubectl apply -f -
+    kubectl apply -n uma-devsecops -f deploy-svc.yaml
+
+    kubectl rollout status -n uma-devsecops deployment/uma-devsecops-demo --timeout=60s || {
+    kubectl rollout undo -n uma-devsecops deployment/uma-devsecops-demo || true
+    exit 1
+    }
+    '''
         }
-        '''
-       }
     }
   }
 }
