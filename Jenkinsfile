@@ -14,6 +14,8 @@ pipeline {
     SONAR_IP = '3.110.209.174'
     ECR_REGISTRY = '642433525364.dkr.ecr.ap-south-1.amazonaws.com'
     IMAGE_REPO = "${ECR_REGISTRY}/uma-devsecops-demo"
+    TMPDIR = '/var/tmp'
+    TRIVY_CACHE_DIR = '/home/jenkins/.cache/trivy'
   }
   stages {
     stage('Trivy FS Scan') {
