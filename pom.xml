@@ -15,6 +15,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jacoco.version>0.8.11</jacoco.version>
     <junit.jupiter.version>5.9.3</junit.jupiter.version>
+    <sonar.maven.plugin.version>5.0.0.4389</sonar.maven.plugin.version>
   </properties>
 
   <dependencies>
@@ -24,13 +25,13 @@
       <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
- <!-- these are the know vulnerabilities -->
+    <!-- Commented out known vulnerable Log4j dependency (2.14.0) for DevSecOps demo -->
+    
     <!-- <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-core</artifactId>
       <version>2.14.0</version>
      </dependency> -->
-
   </dependencies>
 
   <build>
@@ -89,6 +90,13 @@
           </execution>
         </executions>
       </plugin>
+
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>${sonar.maven.plugin.version}</version>
+      </plugin>
     </plugins>
   </build>
 </project>
+ 
