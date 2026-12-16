@@ -81,7 +81,7 @@ pipeline {
     --name Uma-devsecops-eks \
     --kubeconfig "$KUBECONFIG"
 
-    kubectl create namespace uma-devsecops --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create namespace Uma-devsecops --dry-run=client -o yaml | kubectl apply -f -
     kubectl apply -n uma-devsecops -f deploy-svc.yaml
 
     kubectl rollout status -n uma-devsecops deployment/uma-devsecops-demo --timeout=60s || {
