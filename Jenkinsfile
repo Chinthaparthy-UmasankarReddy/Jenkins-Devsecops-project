@@ -17,12 +17,14 @@ pipeline {
     TMPDIR = '/var/tmp'
     TRIVY_CACHE_DIR = '/home/jenkins/.cache/trivy'
   }
+
   stages {
     stage('Trivy FS Scan') {
       steps {
         sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL .'
       }
     }
+
     stage('Build & Sonar') {
       steps {
         withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
@@ -34,31 +36,39 @@ pipeline {
         }
       }
     }
+
     stage('ECR Login') {
       steps {
         sh 'aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $ECR_REGISTRY'
       }
     }
+
     stage('Build Image') {
       steps {
         sh 'export DOCKER_BUILDKIT=1 && docker build --platform linux/amd64 -t "$IMAGE_REPO:$BUILD_NUMBER" -t "$IMAGE_REPO:latest" .'
       }
     }
+
     stage('Trivy Image Scan') {
       steps {
         sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$IMAGE_REPO:$BUILD_NUMBER"'
        }
      }
+
      stage('Push to ECR') {
        steps {
         sh 'docker push "$IMAGE_REPO:$BUILD_NUMBER"'
         sh 'docker push "$IMAGE_REPO:latest"'
         }
-    }    stage('Update Deployment') {
+
+    } 
+
+    stage('Update Deployment') {
       steps {
         sh 'sed -i "s|image:.*|image: $IMAGE_REPO:$BUILD_NUMBER|g" deploy-svc.yaml'
       }
     }
+    
     stage('Deploy to Kubernetes') {
         steps {
             sh '''#!/bin/bash -l
