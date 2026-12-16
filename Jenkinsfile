@@ -55,6 +55,24 @@ pipeline {
         sh 'docker push "$IMAGE_REPO:latest"'
         }
     }
+    stage('Deploy to Kubernetes') {
+        steps {
+            sh '''#!/bin/bash -l
+        aws eks update-kubeconfig \
+        --region ap-south-1 \
+        --name Uma-devsecops-eks \
+        --kubeconfig /home/jenkins/.kube/config
+
+        kubectl create ns Uma-devsecops
+        kubectl apply -f deploy-svc.yaml
+
+        kubectl rollout status -n Uma-devsecops deployment/Uma-devsecops-demo --timeout=60s || {
+        kubectl rollout undo -n Uma-devsecops deployment/Uma-devsecops-demo || true
+        exit 1
+        }
+        '''
+       }
+    }
   }
 }
 
