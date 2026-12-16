@@ -1,5 +1,12 @@
 pipeline {
   agent { label 'docker-maven-trivy' }
+  options {
+        buildDiscarder(logRotator(
+            numToKeepStr: '1',
+            daysToKeepStr: '7',
+            artifactNumToKeepStr: '1',
+            artifactDaysToKeepStr: '1'
+        ))
   tools {
     maven 'maven3'
   }
