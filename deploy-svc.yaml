@@ -2,19 +2,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: Uma-devsecops-demo
+  name: uma-devsecops-demo
   namespace: uma-devsecops
   labels:
-    app: Uma-devsecops-demo
+    app: uma-devsecops-demo
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: Uma-devsecops-demo
+      app: uma-devsecops-demo
   template:
     metadata:
       labels:
-        app: Uma-devsecops-demo
+        app: uma-devsecops-demo
     spec:
       topologySpreadConstraints:
         - maxSkew: 1
@@ -22,9 +22,9 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app: Uma-devsecops-demo
+              app: uma-devsecops-demo
       containers:
-        - name: Uma-devsecops-demo
+        - name: uma-devsecops-demo
           image: 642433525364.dkr.ecr.ap-south-1.amazonaws.com/uma-devsecops-demo:latest
           ports:
             - containerPort: 8080
@@ -36,14 +36,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: Uma-devsecops-demo-svc
+  name: uma-devsecops-demo-svc
   namespace: uma-devsecops
   labels:
-    app: Uma-devsecops-demo
+    app: uma-devsecops-demo
 spec:
   type: NodePort
   selector:
-    app: Uma-devsecops-demo
+    app: uma-devsecops-demo
   ports:
     - port: 80
       targetPort: 8080

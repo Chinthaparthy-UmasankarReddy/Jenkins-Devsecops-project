@@ -72,24 +72,22 @@ pipeline {
     stage('Deploy to Kubernetes') {
         steps {
             sh '''#!/bin/bash -l
-    set -euo pipefail
-    export KUBECONFIG=/home/jenkins/.kube/config
+        export KUBECONFIG=/home/jenkins/.kube/config
 
-    aws sts get-caller-identity
-    aws eks update-kubeconfig \
-    --region ap-south-1 \
-    --name Uma-devsecops-eks \
-    --kubeconfig "$KUBECONFIG"
+        aws eks update-kubeconfig \
+        --region ap-south-1 \
+        --name Uma-devsecops-eks \
+        --kubeconfig /home/jenkins/.kube/config
 
-    kubectl create namespace Uma-devsecops --dry-run=client -o yaml | kubectl apply -f -
-    kubectl apply -n uma-devsecops -f deploy-svc.yaml
+        kubectl create ns uma-devsecops --dry-run=client -o yaml | kubectl apply -f -
+        kubectl apply -n uma-devsecops -f deploy-svc.yaml
 
-    kubectl rollout status -n uma-devsecops deployment/uma-devsecops-demo --timeout=60s || {
-    kubectl rollout undo -n uma-devsecops deployment/uma-devsecops-demo || true
-    exit 1
-    }
-    '''
+        kubectl rollout status -n uma-devsecops deployment/uma-devsecops-demo --timeout=60s || {
+        kubectl rollout undo -n uma-devsecops deployment/uma-devsecops-demo || true
+        exit 1
         }
+        '''
+       }
     }
   }
 }
