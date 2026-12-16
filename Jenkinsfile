@@ -6,7 +6,7 @@ pipeline {
             daysToKeepStr: '7',
             artifactNumToKeepStr: '1',
             artifactDaysToKeepStr: '1'
-        ))
+        ))}
   tools {
     maven 'maven3'
   }
@@ -49,6 +49,6 @@ pipeline {
 }
   }
 }
-}
+
 
     
