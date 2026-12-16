@@ -24,7 +24,7 @@
       <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
-# these are the know vulnerabilities
+ <!-- these are the know vulnerabilities -->
     <!-- <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-core</artifactId>
